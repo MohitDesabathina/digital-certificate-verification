@@ -23,3 +23,34 @@ test("administrator controls eligibility and unauthorized anchors fail", async t
   assert.equal(await contract.anchored(other.address,root),false);
 });
 
+test("proof, suspension and permanent issuer-specific revocation", async t => {
+  const { chain, contract, accounts, as } = await deploy();
+  t.after(() => chain.close());
+  const [,issuer,other] = accounts;
+  for (const account of [issuer,other]) await (await contract.setIssuer(account.address,true)).wait();
+  const ids = [id("synthetic-A"), id("synthetic-B")];
+  const tree = StandardMerkleTree.of(ids.map(x=>[issuer.address,x]), ["address","bytes32"]);
+  const args = (i:number) => [issuer.address, tree.root, ids[i], tree.getProof(i)] as const;
+  const status = (i:number) => contract.status(...args(i));
+  assert.equal(await status(0),0n);
+  const tx = await as(issuer).issue(tree.root);
+  const receipt = await tx.wait();
+  assert.equal(tx.data.length,74);
+  assert.equal(receipt.logs.length,1);
+  assert.equal(await status(0),1n);
+  assert.equal(await contract.status(issuer.address,tree.root,id("changed"),tree.getProof(0)),0n);
+  await assert.rejects(as(other).revoke(tree.root,ids[0],tree.getProof(0)),selector("NotMember"));
+  await assert.rejects(as(issuer).revoke(tree.root,ids[0],[]),selector("NotMember"));
+  await (await contract.setIssuer(issuer.address,false)).wait();
+  assert.equal(await status(0),2n);
+  await assert.rejects(as(issuer).issue(id("other")),selector("Inactive"));
+  await (await as(issuer).revoke(tree.root,ids[0],tree.getProof(0))).wait();
+  assert.equal(await status(0),3n);
+  await assert.rejects(as(issuer).revoke(tree.root,ids[0],tree.getProof(0)),selector("AlreadyRevoked"));
+  await (await contract.setIssuer(issuer.address,true)).wait();
+  assert.equal(await status(0),3n);
+  assert.equal(await status(1),1n);
+  const second=StandardMerkleTree.of([[issuer.address,ids[0]]],["address","bytes32"]);
+  await (await as(issuer).issue(second.root)).wait();
+  assert.equal(await contract.status(issuer.address,second.root,ids[0],[]),3n);
+});
