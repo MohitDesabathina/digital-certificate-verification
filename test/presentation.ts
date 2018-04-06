@@ -44,3 +44,27 @@ test("selective disclosure, independent salts and contract-bound proof",async t=
   assert.equal(await read(),3n);
 });
 
+test("real QR round trip for a credential from a 100-record batch",()=>{
+  const issuer="0x1111111111111111111111111111111111111111";
+  const records=issueBatch(domain,issuer,Array.from({length:100},(_,i)=>({...example,recipient:"Learner "+i})));
+  const p=present(records[53],["award","year"]);
+  const url=link(p,"http://127.0.0.1:8741");
+  assert.equal(new URL(url).search,"");
+  const {modules}=QRCode.create(url,{errorCorrectionLevel:"M"});
+  const width=(modules.size+8)*5;
+  const pixels=new Uint8ClampedArray(width*width*4).fill(255);
+  for(let y=0;y<modules.size;y++)for(let x=0;x<modules.size;x++){
+    if(!modules.get(y,x)) continue;
+    for(let j=0;j<5;j++)for(let i=0;i<5;i++){
+      const start=(((y+4)*5+j)*width+(x+4)*5+i)*4;
+      pixels.fill(0,start,start+3);
+    }
+  }
+  const result=jsQR(pixels,width,width);
+  assert.equal(result?.data,url);
+  const recovered=unpack(new URL(result!.data).hash.slice(1));
+  assert.deepEqual(recovered,p);
+  assert.equal(inspect(recovered,domain),inspect(records[53],domain));
+  assert.throws(()=>unpack("not a certificate"));
+  assert.throws(()=>unpack("A".repeat(5000)));
+});
