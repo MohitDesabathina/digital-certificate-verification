@@ -38,3 +38,15 @@ test("journal replays registration, batch and revocation with stable proofs",asy
   } finally {await s.close();}
 });
 
+test("failed journal insertion rolls back simulated chain state",async()=>{
+  const path=fixture();
+  const s=await openStore(path);
+  const db=new DatabaseSync(path);
+  try {
+    db.exec("CREATE TRIGGER fault BEFORE INSERT ON journal BEGIN SELECT RAISE(ABORT,'injected'); END");
+    await assert.rejects(s.write("grant-002",grant),/injected/);
+    assert.equal((await s.issuers())[0].active,false);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM journal").get()?.n,0);
+  } finally {db.close();await s.close();}
+});
+
