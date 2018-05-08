@@ -50,3 +50,17 @@ test("failed journal insertion rolls back simulated chain state",async()=>{
   } finally {db.close();await s.close();}
 });
 
+test("corrupt or future journals never become new blank registries",async()=>{
+  for(const kind of ["corrupt","newer","foreign"]){
+    const path=fixture();
+    if(kind==="corrupt")writeFileSync(path,"invalid data".repeat(1024));
+    else{
+      const db=new DatabaseSync(path);
+      db.exec(kind==="newer"?"PRAGMA user_version=400":"CREATE TABLE foreign_data(value TEXT)");
+      db.close();
+    }
+    const bytes=readFileSync(path);
+    await assert.rejects(openStore(path));
+    assert.deepEqual(readFileSync(path),bytes);
+  }
+});
