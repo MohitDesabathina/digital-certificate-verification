@@ -1,5 +1,9 @@
 # Folio · Digital Certificate Verification
 
+Folio checks whether a diploma belongs to an issued batch and whether the issuer has revoked it. The Solidity registry and local presentation verifier let you trace a proof from issuance to invalidation.
+
+[Implementation](contracts/Registry.sol) · [Tests](test/registry.ts) · [Specification](SPEC.md) · [Screenshot](docs/desk-light.png)
+
 Use **Find diplomas** on the issuer desk to combine words from the recipient, qualification,
 year, institution, serial or batch root. Status counts reflect the search. Changing a filter
 clears the selection, QR link and any pending revocation confirmation. Reload for changes made
@@ -40,3 +44,7 @@ The app retains full records and salts in .runtime/registry.sqlite. SQLite store
 ## Evidence
 
 Run PowerShell 7 ./scripts/release.ps1 -Online for two deterministic source ZIPs and separate online and offline installations. Without -Online the script uses the existing npm and Node caches. The printed .runtime folder contains folio.zip, SHA-256 manifests, stage logs and commands.jsonl. Use the ZIP alone for source transfer. See STATUS.md, BENCHMARK.md and THIRD-PARTY.md for evidence and limitations.
+
+## Project history
+
+Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.

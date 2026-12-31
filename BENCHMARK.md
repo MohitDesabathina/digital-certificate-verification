@@ -10,3 +10,5 @@ Run node scripts/benchmark.mjs under the pinned Node 24.22.3. Raw timings, gas a
 | Verify | 500 | 7.64 | 16.66 | 27.98 | Read only |
 
 Nearest rank. With ten samples, p95 and p99 both select the maximum. No rejected requests. The local verification p95 passed the 250 ms target. Browser rendering, public networks, QR generation and chain replay on startup are outside the timed calls.
+
+The committed JSON is a snapshot. A new run writes `.runtime/bench-*/samples.json` in a separate directory.
