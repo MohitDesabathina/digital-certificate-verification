@@ -6,7 +6,7 @@ Folio checks whether a diploma belongs to an issued batch and whether the issuer
 
 [Regression test](https://github.com/MohitDesabathina/digital-certificate-verification/blob/93b87cbb8f5271298bce74c5f1e3757f95a25ac4/test/registry.ts#L26) · Compare the effect of suspending an issuer with permanently revoking one of its certificates.
 
-> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
+> **Project history.** The [original specification](https://github.com/MohitDesabathina/digital-certificate-verification/blob/585cc8817fd73ae43f091ee145d61aace93126b1/SPEC.md#L3) uses 2018 as a portfolio label. It records implementation starting in December 2026. Commit dates include reconstructed milestones. Published on GitHub in December 2026. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Use **Find diplomas** on the issuer desk to combine words from the recipient, qualification,
 year, institution, serial or batch root. Status counts reflect the search. Changing a filter
