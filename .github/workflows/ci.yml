@@ -31,3 +31,26 @@ jobs:
       - run: node_modules/.bin/tsc --noEmit
       - run: node scripts/build.mjs
       - run: npm test
+      - name: Report release dates for the tested manifests
+        shell: bash
+        run: |
+          # Keep release dates tied to the exact Git blob reviewed here.
+          if [[ "$(git rev-parse HEAD:package.json)" == "e7dd437398d21ce71960a86fafe9eb65c366145b" ]]; then
+            cat <<'RELEASES' >> "$GITHUB_STEP_SUMMARY"
+          ### [package.json](https://github.com/MohitDesabathina/digital-certificate-verification/blob/9f4746385d4ac427e3be52405f050ac170d4c7fe/package.json) · selected build inputs
+
+          The manifest appears in the reconstructed history on 2018-01-31, before the upstream records below.
+
+          | Declared version | Date (UTC) | Source |
+          | --- | --- | --- |
+          | [Hardhat 3.25.0](https://github.com/MohitDesabathina/digital-certificate-verification/blob/9f4746385d4ac427e3be52405f050ac170d4c7fe/package.json#L17) | [2026-12-09](https://www.npmjs.com/package/hardhat/v/3.25.0) | [npm publication](https://registry.npmjs.org/hardhat) |
+          | [React 19.3.1](https://github.com/MohitDesabathina/digital-certificate-verification/blob/9f4746385d4ac427e3be52405f050ac170d4c7fe/package.json#L19) | [2026-10-14](https://www.npmjs.com/package/react/v/19.3.1) | [npm publication](https://registry.npmjs.org/react) |
+          | [solc 0.8.30](https://github.com/MohitDesabathina/digital-certificate-verification/blob/9f4746385d4ac427e3be52405f050ac170d4c7fe/package.json#L21) | [2025-05-07](https://www.npmjs.com/package/solc/v/0.8.30) | [npm publication](https://registry.npmjs.org/solc) |
+          | [esbuild 0.28.2](https://github.com/MohitDesabathina/digital-certificate-verification/blob/9f4746385d4ac427e3be52405f050ac170d4c7fe/package.json#L29) | [2026-08-08](https://www.npmjs.com/package/esbuild/v/0.28.2) | [npm publication](https://registry.npmjs.org/esbuild) |
+          | [TypeScript 5.9.3](https://github.com/MohitDesabathina/digital-certificate-verification/blob/9f4746385d4ac427e3be52405f050ac170d4c7fe/package.json#L31) | [2025-09-30](https://www.npmjs.com/package/typescript/v/5.9.3) | [npm publication](https://registry.npmjs.org/typescript) |
+
+          RELEASES
+          else
+            echo "package.json changed. Skipping the previous release comparison."
+          fi
+          if [[ -s "$GITHUB_STEP_SUMMARY" ]]; then cat "$GITHUB_STEP_SUMMARY"; fi
