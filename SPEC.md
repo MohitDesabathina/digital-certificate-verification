@@ -1,6 +1,6 @@
 # Digital Certificate Verification
 
-App 04 belongs to the 2018 portfolio period. Implementation started December 2026. Synthetic local diplomas only. The approved stack is Solidity, Hardhat, TypeScript and React. No public RPC, real wallet, real learner data or Docker.
+Synthetic local diplomas only. The approved stack is Solidity, Hardhat, TypeScript and React. No public RPC, real wallet, real learner data or Docker.
 
 ## Acceptance
 
